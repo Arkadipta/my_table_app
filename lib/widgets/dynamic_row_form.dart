@@ -51,6 +51,7 @@ class _DynamicRowFormState extends State<DynamicRowForm> {
           child: Column(
             children: [
               ...widget.columns.map((col) {
+                print(col);
                 final name = col.name;           // FIX: always use column name
                 final type = col.type.toUpperCase();
                 final initial = widget.initialData?[name];

@@ -14,6 +14,8 @@ class MyApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'TableNotes',
       theme: ThemeData(
         useMaterial3: true,
         primarySwatch: Colors.teal,
