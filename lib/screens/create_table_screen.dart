@@ -5,13 +5,14 @@ import '../models.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' show Value;
 import '../db/app_db.dart';
+import 'package:go_router/go_router.dart';
+import '../router/back_button_guard.dart';
 
 class CreateTableScreen extends ConsumerStatefulWidget {
   const CreateTableScreen({super.key});
 
   @override
-  ConsumerState<CreateTableScreen> createState() =>
-      _CreateTableScreenState();
+  ConsumerState<CreateTableScreen> createState() => _CreateTableScreenState();
 }
 
 class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
@@ -22,16 +23,20 @@ class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
   /// A clean struct for holding the fields while editing
   final List<({String name, String type})> _columns = [];
 
+  // bool _dirty = false;
+
   void _addColumn() {
     setState(() {
       _columns.add((name: '', type: ColumnType.textType));
     });
+    ref.read(unsavedChangesProvider.notifier).setDirty(true);
   }
 
   void _removeColumn(int index) {
     setState(() {
       _columns.removeAt(index);
     });
+    ref.read(unsavedChangesProvider.notifier).setDirty(true);
   }
 
   void _saveTable() async {
@@ -53,17 +58,20 @@ class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
     // Convert UI struct → Drift companion models
     final metadataColumns = _columns.map((c) {
       return UserColumnsCompanion.insert(
-        id: const Uuid().v4(),        // temporary; repo will replace tableId properly
-        tableId: '',                  // repo will override
+        id: const Uuid().v4(), // temporary; repo will replace tableId properly
+        tableId: '', // repo will override
         name: c.name.trim(),
-        type: c.type,                 // logical type
+        type: c.type, // logical type
         orderIndex: Value(_columns.indexOf(c)),
       );
     }).toList();
 
     await repo.createTable(_tableName, metadataColumns);
 
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      ref.read(unsavedChangesProvider.notifier).setDirty(false);
+      context.pop();
+    }
   }
 
   @override
@@ -72,10 +80,7 @@ class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
       appBar: AppBar(
         title: const Text('Create Table'),
         actions: [
-          IconButton(
-            onPressed: _saveTable,
-            icon: const Icon(Icons.save),
-          )
+          IconButton(onPressed: _saveTable, icon: const Icon(Icons.save)),
         ],
       ),
       body: Form(
@@ -122,8 +127,15 @@ class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
                                   : null,
                               onChanged: (v) {
                                 setState(() {
-                                  _columns[index] = (name: v.trim(), type: c.type);
+                                  _columns[index] = (
+                                    name: v.trim(),
+                                    type: c.type,
+                                  );
                                 });
+                                ref
+                                    .read(unsavedChangesProvider.notifier)
+                                    .setDirty(true);
+                                // _dirty = true;
                               },
                             ),
                           ),
@@ -132,37 +144,46 @@ class _CreateTableScreenState extends ConsumerState<CreateTableScreen> {
                             value: c.type,
                             onChanged: (value) {
                               setState(() {
-                                _columns[index] = (
-                                  name: c.name,
-                                  type: value!,
-                                );
+                                _columns[index] = (name: c.name, type: value!);
                               });
+                              ref
+                                  .read(unsavedChangesProvider.notifier)
+                                  .setDirty(true);
+                              // _dirty = true;
                             },
                             items: const [
                               DropdownMenuItem(
-                                  value: ColumnType.textType,
-                                  child: Text("Text")),
+                                value: ColumnType.textType,
+                                child: Text("Text"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.intType,
-                                  child: Text("Integer")),
+                                value: ColumnType.intType,
+                                child: Text("Integer"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.floatType,
-                                  child: Text("Float")),
+                                value: ColumnType.floatType,
+                                child: Text("Float"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.dateType,
-                                  child: Text("Date")),
+                                value: ColumnType.dateType,
+                                child: Text("Date"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.timeType,
-                                  child: Text("Time")),
+                                value: ColumnType.timeType,
+                                child: Text("Time"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.datetimeType,
-                                  child: Text("DateTime")),
+                                value: ColumnType.datetimeType,
+                                child: Text("DateTime"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.boolType,
-                                  child: Text("Boolean")),
+                                value: ColumnType.boolType,
+                                child: Text("Boolean"),
+                              ),
                               DropdownMenuItem(
-                                  value: ColumnType.tagsType,
-                                  child: Text("Tags")),
+                                value: ColumnType.tagsType,
+                                child: Text("Tags"),
+                              ),
                             ],
                           ),
                           IconButton(

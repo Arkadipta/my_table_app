@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'screens/table_list_screen.dart';
+import 'router/app_router.dart';
 
 void main() {
-  runApp(ProviderScope(child: TableNotesApp()));
+  runApp(const ProviderScope(child: MyApp()));
 }
 
-class TableNotesApp extends StatelessWidget {
-  const TableNotesApp({super.key});
+class MyApp extends ConsumerWidget {
+  const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'TableNotes',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(goRouterProvider);
+
+    return MaterialApp.router(
       theme: ThemeData(
-        primarySwatch: Colors.indigo,
+        useMaterial3: true,
+        primarySwatch: Colors.teal,
+        brightness: Brightness.light
       ),
-      home: TablesListScreen(),
-      debugShowCheckedModeBanner: false,
+      routerConfig: router,
     );
   }
 }
